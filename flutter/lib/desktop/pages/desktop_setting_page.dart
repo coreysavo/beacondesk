@@ -2671,7 +2671,7 @@ class _AboutState extends State<_About> {
                   ).marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://github.com/GITHUB-USER/rustdesk/tree/beacondesk');
+                    launchUrlString('https://github.com/coreysavo/rustdesk/tree/beacondesk');
                   },
                   child: Text(
                     translate('Website'),
@@ -2689,7 +2689,7 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'BeaconDesk — a modified version of RustDesk, licensed AGPL-3.0. Source: https://github.com/GITHUB-USER/rustdesk/tree/beacondesk\nCopyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
+                            'BeaconDesk — a modified version of RustDesk, licensed AGPL-3.0. Source: https://github.com/coreysavo/rustdesk/tree/beacondesk\nCopyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(
