@@ -1,9 +1,7 @@
-name: Flutter Nightly Build
+name: BeaconDesk Build
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
+  # BeaconDesk: built only on demand (Actions > BeaconDesk Build > Run workflow)
   workflow_dispatch:
 
 jobs:
