@@ -251,6 +251,35 @@ jobs:
           flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
           architecture: x64
 
+      - name: Ensure Flutter SDK is present (BeaconDesk fork fallback)
+        # On the BeaconDesk fork's runners subosito/flutter-action reports success but leaves no
+        # SDK (next step: "flutter is not recognized"). If that happens, install the official
+        # release archive into the same folder the later steps use, and put it on PATH.
+        shell: pwsh
+        run: |
+          $ver = "${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}"
+          $root = "${{ steps.flutter.outputs['CACHE-PATH'] }}"
+          if (-not $root) { $root = "C:\hostedtoolcache\windows\flutter\stable-$ver-x64" }
+          $root = $root -replace '/', '\'
+          if (Test-Path "$root\bin\flutter.bat") {
+            Write-Host "Flutter SDK present at $root"
+          } else {
+            Write-Host "No Flutter SDK at $root; downloading flutter_windows_$ver-stable.zip"
+            $zip = "$env:RUNNER_TEMP\flutter.zip"
+            Invoke-WebRequest "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_$ver-stable.zip" -OutFile $zip
+            $tmp = "$env:RUNNER_TEMP\flutter-extract"
+            New-Item -ItemType Directory -Force $tmp | Out-Null
+            tar -xf $zip -C $tmp
+            if ($LASTEXITCODE -ne 0) { throw "extracting Flutter failed" }
+            if (Test-Path $root) { Remove-Item -Recurse -Force $root }
+            New-Item -ItemType Directory -Force (Split-Path $root) | Out-Null
+            Move-Item "$tmp\flutter" $root
+            git config --global --add safe.directory '*'
+          }
+          "$root\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          & "$root\bin\flutter.bat" --version
+          if ($LASTEXITCODE -ne 0) { throw "flutter --version failed" }
+
       - name: Force arm64 Dart SDK + engine
         # The x64 SDK subosito installs bundles an x64 Dart with a matching engine-dart-sdk.stamp,
         # so update_dart_sdk.ps1 short-circuits (stamp matches -> return) and keeps x64 Dart;
