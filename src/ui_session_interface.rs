@@ -1586,11 +1586,22 @@ impl<T: InvokeUiSession> Session<T> {
     }
 
     #[inline]
-    fn try_change_init_resolution(&self, display: i32) {
-        let Some((w, h)) = self.lc.read().unwrap().get_custom_resolution(display) else {
+    fn try_change_init_resolution(&self, display: i32, pi: &PeerInfo) {
+        if let Some((w, h)) = self.lc.read().unwrap().get_custom_resolution(display) {
+            self.change_resolution(display, w, h);
+            return;
+        }
+        // BeaconDesk: default to 1920x1080 when the remote screen supports it
+        let (w, h) = (1920, 1080);
+        let Some(cur) = pi.displays.get(display as usize) else {
             return;
         };
-        self.change_resolution(display, w, h);
+        if (cur.width, cur.height) == (w, h) {
+            return;
+        }
+        if pi.resolutions.resolutions.iter().any(|r| r.width == w && r.height == h) {
+            self.change_resolution(display, w, h);
+        }
     }
 
     fn do_change_resolution(&self, display: i32, width: i32, height: i32) {
@@ -1840,7 +1851,7 @@ impl<T: InvokeUiSession> Interface for Session<T> {
                 return;
             }
             if !self.is_view_camera() {
-                self.try_change_init_resolution(pi.current_display);
+                self.try_change_init_resolution(pi.current_display, &pi);
                 let p = self.lc.read().unwrap().should_auto_login();
                 if !p.is_empty() {
                     crate::client::auto_login(p, &pi, self.clone());
